@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Rota+</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c0e1a">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rota+">
+</head>
+<body>
+  <div class="phone">
+    <div class="screen">
+
+      <!-- ===== TELA 1: PLANEJADOR ===== -->
+      <section id="plannerView" class="view">
+        <header class="appbar">
+          <div class="logo">
+            <svg viewBox="0 0 24 24" class="logo-icon"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z"/></svg>
+            <span>Rota<em>+</em></span>
+          </div>
+          <p class="subtitle">Planeje sua viagem com paradas</p>
+        </header>
+
+        <div class="card trip-card">
+          <div class="trip-line">
+            <div class="trip-track" id="tripTrack">
+              <div class="trip-node origin">
+                <span class="dot dot-origin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></span>
+                <input type="text" id="originInput" placeholder="Saída de onde?" autocomplete="off">
+              </div>
+
+              <ul id="stopsList" class="stops-list"></ul>
+
+              <div class="trip-node destination">
+                <span class="dot dot-destination"><svg viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z"/></svg></span>
+                <input type="text" id="destinationInput" placeholder="Chegada em onde?" autocomplete="off">
+              </div>
+            </div>
+          </div>
+
+          <button id="addStopBtn" class="add-stop-btn">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Adicionar cidade no meio do caminho
+          </button>
+        </div>
+
+        <p class="format-hint">Use o formato <strong>Cidade/UF</strong> (ex.: Timbó/SC) para localizar certo. Pode colar uma lista inteira de cidades de uma vez em qualquer campo — o app separa cada uma automaticamente. A ordem não importa: ele calcula sozinho a sequência mais rápida.</p>
+
+        <p id="formHint" class="form-hint">Informe pelo menos a saída e a chegada.</p>
+
+        <button id="calcBtn" class="primary-btn" disabled>
+          Calcular rota ideal
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </section>
+
+      <!-- ===== OVERLAY DE CARREGAMENTO ===== -->
+      <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p id="loadingText">Localizando cidades...</p>
+      </div>
+
+      <!-- ===== TELA 2: RESULTADO ===== -->
+      <section id="routeView" class="view hidden">
+        <header class="appbar appbar-result">
+          <button id="backBtn" class="icon-btn" aria-label="Voltar">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div>
+            <h2>Sua rota</h2>
+            <p class="subtitle" id="routeSubtitle"></p>
+          </div>
+        </header>
+
+        <div id="sourceBadge" class="source-badge"></div>
+
+        <div class="summary-card">
+          <div class="summary-item">
+            <svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            <div>
+              <strong id="totalDistance">0 km</strong>
+              <span>distância total</span>
+            </div>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <div>
+              <strong id="totalTime">0h</strong>
+              <span>tempo estimado</span>
+            </div>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z"/></svg>
+            <div>
+              <strong id="totalStops">0</strong>
+              <span>paradas</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card timeline-card">
+          <ol id="timeline" class="timeline"></ol>
+        </div>
+
+        <a id="gmapsBtn" class="gmaps-btn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z"/></svg>
+          Abrir rota no Google Maps
+        </a>
+
+        <div class="export-row">
+          <button id="exportCsvBtn" class="export-btn">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            Exportar planilha (CSV)
+          </button>
+          <button id="exportPdfBtn" class="export-btn">
+            <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2z"/><path d="M14 2v6h6"/></svg>
+            Salvar como PDF
+          </button>
+        </div>
+
+        <button id="editBtn" class="secondary-btn">Editar rota</button>
+      </section>
+
+    </div>
+  </div>
+
+  <div id="printReport" class="print-report"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
